@@ -1,0 +1,598 @@
+/* ============================================
+   CREATE BLOG MODAL - Fully Responsive
+   ============================================ */
+
+.create-blog-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: clamp(1rem, 3vw, 2rem);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.create-blog-modal-box {
+  background: #ffffff;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 206, 209, 0.4);
+  animation: slideUp 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border: 2px solid #d1f2f3;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================
+   MODAL HEADER
+   ============================================ */
+.create-blog-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-bottom: 2px solid #d1f2f3;
+  background: linear-gradient(135deg, #00ced1 0%, #20b2aa 100%);
+  border-radius: 24px 24px 0 0;
+  gap: 1rem;
+}
+
+.create-blog-modal-header h2 {
+  color: #ffffff;
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 700;
+  flex: 1;
+}
+
+.modal-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg) scale(1.1);
+}
+
+.modal-close-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   FORM CONTAINER
+   ============================================ */
+.create-blog-form {
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+/* ============================================
+   FORM GROUPS
+   ============================================ */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  position: relative;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #1a1a1a;
+  font-size: clamp(0.95rem, 2vw, 1rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.required {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+/* ============================================
+   FORM INPUTS
+   ============================================ */
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: clamp(0.85rem, 2.5vw, 1rem) clamp(1.1rem, 3vw, 1.3rem);
+  border: 2px solid #d1f2f3;
+  border-radius: 12px;
+  font-size: clamp(0.95rem, 2vw, 1rem);
+  font-family: inherit;
+  transition: all 0.3s ease;
+  background: #ffffff;
+  color: #1a1a1a;
+  width: 100%;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #00ced1;
+  box-shadow: 0 0 0 4px rgba(0, 206, 209, 0.15);
+  background: #f8fafc;
+}
+
+.form-group input:disabled,
+.form-group textarea:disabled,
+.form-group select:disabled {
+  background: #f0f9f9;
+  cursor: not-allowed;
+  opacity: 0.7;
+  border-color: #e2e8f0;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* ============================================
+   TEXTAREA SPECIFIC
+   ============================================ */
+.form-group textarea {
+  resize: vertical;
+  min-height: clamp(100px, 20vh, 150px);
+  line-height: 1.6;
+}
+
+.form-group textarea[name="content"] {
+  min-height: clamp(200px, 30vh, 300px);
+  font-family: inherit;
+}
+
+/* ============================================
+   CHARACTER COUNT
+   ============================================ */
+.char-count {
+  align-self: flex-end;
+  font-size: clamp(0.8rem, 2vw, 0.85rem);
+  color: #64748b;
+  margin-top: -0.3rem;
+  font-weight: 500;
+}
+
+.char-count.warning {
+  color: #f59e0b;
+}
+
+.char-count.danger {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* ============================================
+   SELECT DROPDOWN
+   ============================================ */
+.form-group select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300ced1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25rem;
+  padding-right: 3rem;
+  cursor: pointer;
+}
+
+.form-group select:focus {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300ced1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+
+/* ============================================
+   ERROR MESSAGE
+   ============================================ */
+.error-message {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  padding: clamp(0.9rem, 2.5vw, 1rem);
+  border-radius: 12px;
+  border-left: 4px solid #ef4444;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2vw, 0.95rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.error-message::before {
+  content: "⚠";
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   SUCCESS MESSAGE
+   ============================================ */
+.success-message {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  padding: clamp(0.9rem, 2.5vw, 1rem);
+  border-radius: 12px;
+  border-left: 4px solid #10b981;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2vw, 0.95rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.success-message::before {
+  content: "✓";
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   FORM ACTIONS
+   ============================================ */
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  padding-top: clamp(1rem, 3vh, 1.5rem);
+  border-top: 2px solid #f0f9f9;
+  margin-top: 0.5rem;
+}
+
+.cancel-btn,
+.submit-btn {
+  padding: clamp(0.85rem, 2.5vw, 1rem) clamp(1.75rem, 4vw, 2rem);
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 2vw, 1rem);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+  min-height: 48px;
+}
+
+.cancel-btn {
+  background: #ffffff;
+  color: #64748b;
+  border: 2px solid #d1f2f3;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  border-color: #00ced1;
+  color: #00ced1;
+  background: #f0f9f9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 206, 209, 0.15);
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #00ced1 0%, #20b2aa 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 206, 209, 0.2);
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 206, 209, 0.35);
+}
+
+.submit-btn:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.submit-btn:disabled,
+.cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.cancel-btn:focus-visible,
+.submit-btn:focus-visible {
+  outline: 3px solid #00ced1;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   LOADING SPINNER
+   ============================================ */
+.spinner {
+  animation: spin 1s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================
+   CUSTOM SCROLLBAR
+   ============================================ */
+.create-blog-modal-box::-webkit-scrollbar {
+  width: 10px;
+}
+
+.create-blog-modal-box::-webkit-scrollbar-track {
+  background: #f0f9f9;
+  border-radius: 0 24px 24px 0;
+}
+
+.create-blog-modal-box::-webkit-scrollbar-thumb {
+  background: #00ced1;
+  border-radius: 10px;
+  border: 2px solid #f0f9f9;
+}
+
+.create-blog-modal-box::-webkit-scrollbar-thumb:hover {
+  background: #0891b2;
+}
+
+/* ============================================
+   HELPER TEXT
+   ============================================ */
+.helper-text {
+  font-size: clamp(0.8rem, 2vw, 0.875rem);
+  color: #64748b;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.helper-text.info {
+  color: #0ea5e9;
+}
+
+/* ============================================
+   IMAGE PREVIEW (if you add cover image upload)
+   ============================================ */
+.image-preview {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #d1f2f3;
+  margin-top: 0.5rem;
+}
+
+.image-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #f0f9f9;
+  border: 2px dashed #d1f2f3;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #00ced1;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.image-upload-btn:hover {
+  border-color: #00ced1;
+  background: #ffffff;
+}
+
+/* ============================================
+   RESPONSIVE BREAKPOINTS
+   ============================================ */
+@media (max-width: 1024px) {
+  .create-blog-modal-box {
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 768px) {
+  .create-blog-modal-overlay {
+    padding: 1rem;
+  }
+
+  .create-blog-modal-box {
+    max-width: 95%;
+    border-radius: 20px;
+  }
+
+  .create-blog-modal-header {
+    border-radius: 20px 20px 0 0;
+    padding: 1.5rem;
+  }
+
+  .create-blog-modal-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .modal-close-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .create-blog-form {
+    padding: 1.5rem;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .cancel-btn,
+  .submit-btn {
+    width: 100%;
+  }
+
+  .form-group textarea {
+    min-height: 120px;
+  }
+
+  .form-group textarea[name="content"] {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-blog-modal-overlay {
+    padding: 0.5rem;
+  }
+
+  .create-blog-modal-box {
+    max-width: 100%;
+    max-height: 95vh;
+    border-radius: 16px;
+  }
+
+  .create-blog-modal-header {
+    padding: 1.25rem;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .create-blog-modal-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .modal-close-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .create-blog-form {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+  }
+
+  .cancel-btn,
+  .submit-btn {
+    padding: 0.85rem 1.5rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .create-blog-modal-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .create-blog-form {
+    padding: 1rem;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .create-blog-modal-overlay,
+  .create-blog-modal-box,
+  .spinner {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    border-width: 3px;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    border-width: 3px;
+  }
+}
+
+/* ============================================
+   TOUCH IMPROVEMENTS
+   ============================================ */
+@media (hover: none) and (pointer: coarse) {
+  .cancel-btn,
+  .submit-btn,
+  .modal-close-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    min-height: 44px;
+  }
+}
