@@ -38,15 +38,12 @@ const Navbar = ({ user: propUser, onLogout }) => {
     const syncUserFromLocalStorage = () => {
       const storedUser = JSON.parse(localStorage.getItem("user"));
       if (storedUser) {
-        console.log("Syncing user from localStorage:", storedUser);
         setUser(storedUser);
       }
     };
 
     syncUserFromLocalStorage();
-
     window.addEventListener("storage", syncUserFromLocalStorage);
-
     return () => {
       window.removeEventListener("storage", syncUserFromLocalStorage);
     };
@@ -67,7 +64,9 @@ const Navbar = ({ user: propUser, onLogout }) => {
       setNotifications(data.notifications || []);
       setUnreadCount(data.unreadCount || 0);
     } catch (error) {
-      console.error("Failed to fetch notifications:", error);
+      // Silently fail - notifications are optional feature
+      setNotifications([]);
+      setUnreadCount(0);
     } finally {
       setNotificationsLoading(false);
     }
@@ -76,7 +75,6 @@ const Navbar = ({ user: propUser, onLogout }) => {
   useEffect(() => {
     if (user) {
       fetchNotifications();
-
       const interval = setInterval(fetchNotifications, 30000);
       return () => clearInterval(interval);
     }
@@ -115,9 +113,10 @@ const Navbar = ({ user: propUser, onLogout }) => {
     navigate("/profile");
   };
 
+  // ✅ FIXED: Navigate to /blogs instead of /my-blogs
   const handleMyBlogs = () => {
     setDropdownOpen(false);
-    navigate("/my-blogs");
+    navigate("/blogs");
   };
 
   const handleDashboard = () => {
@@ -159,11 +158,9 @@ const Navbar = ({ user: propUser, onLogout }) => {
 
   const getProfileImageUrl = (profilePicture) => {
     if (!profilePicture) return null;
-
     if (profilePicture.startsWith("http")) {
       return profilePicture;
     }
-
     return `http://localhost:5000${profilePicture}`;
   };
 
@@ -216,6 +213,7 @@ const Navbar = ({ user: propUser, onLogout }) => {
   return (
     <header className="blog-navbar">
       <div className="navbar-container">
+        {/* Logo */}
         <div
           className="navbar-left"
           onClick={handleDashboard}
@@ -226,11 +224,11 @@ const Navbar = ({ user: propUser, onLogout }) => {
         </div>
 
         <div className="navbar-right">
+          {/* Notifications */}
           <div className="notifications-dropdown" ref={notificationsRef}>
             <button
               className={`notification-trigger ${unreadCount > 0 ? "unread" : ""}`}
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              disabled={notificationsLoading}
             >
               <Bell size={24} />
               {unreadCount > 0 && (
@@ -245,11 +243,7 @@ const Navbar = ({ user: propUser, onLogout }) => {
                 <div className="notifications-header">
                   <h3>Notifications</h3>
                   {unreadCount > 0 && (
-                    <button
-                      className="mark-all-read"
-                      onClick={markAllAsRead}
-                      disabled={notificationsLoading}
-                    >
+                    <button className="mark-all-read" onClick={markAllAsRead}>
                       Mark all read
                     </button>
                   )}
@@ -313,6 +307,7 @@ const Navbar = ({ user: propUser, onLogout }) => {
             )}
           </div>
 
+          {/* Profile Dropdown */}
           <div className="profile-dropdown" ref={dropdownRef}>
             <button
               className="profile-trigger"
@@ -324,13 +319,8 @@ const Navbar = ({ user: propUser, onLogout }) => {
                     src={profileImageUrl}
                     alt={user?.name}
                     onError={(e) => {
-                      console.error(
-                        "Navbar avatar image failed to load:",
-                        e.target.src,
-                      );
                       e.target.style.display = "none";
-                      e.target.parentElement.innerHTML =
-                        user?.name?.charAt(0).toUpperCase() || "U";
+                      e.target.parentElement.innerHTML = `<span>${user?.name?.charAt(0).toUpperCase() || "U"}</span>`;
                     }}
                   />
                 ) : (
@@ -358,13 +348,8 @@ const Navbar = ({ user: propUser, onLogout }) => {
                         src={profileImageUrl}
                         alt={user?.name}
                         onError={(e) => {
-                          console.error(
-                            "Dropdown avatar image failed to load:",
-                            e.target.src,
-                          );
                           e.target.style.display = "none";
-                          e.target.parentElement.innerHTML =
-                            user?.name?.charAt(0).toUpperCase() || "U";
+                          e.target.parentElement.innerHTML = `<span>${user?.name?.charAt(0).toUpperCase() || "U"}</span>`;
                         }}
                       />
                     ) : (
@@ -384,23 +369,6 @@ const Navbar = ({ user: propUser, onLogout }) => {
                     <User size={18} />
                     <span>View Profile</span>
                   </button>
-
-                  {user?.role === "user" && (
-                    <button className="dropdown-item" onClick={handleMyBlogs}>
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                      </svg>
-                      <span>My Blogs</span>
-                    </button>
-                  )}
 
                   {user?.role === "admin" && (
                     <button
