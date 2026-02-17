@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Welcome from "./pages/Welcome";
 import BlogList from "./pages/BlogList";
 import BlogDetails from "./pages/BlogDetails";
+import EditBlog from "./pages/EditBlog";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import GoogleAuthSuccess from "./pages/GoogleAuthSuccess";
@@ -21,6 +22,16 @@ function App() {
           element={
             <ProtectedRoute role="user">
               <BlogList />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* MUST be before /blogs/:id so the word "edit" isn't treated as an :id */}
+        <Route
+          path="/blogs/edit/:id"
+          element={
+            <ProtectedRoute>
+              <EditBlog />
             </ProtectedRoute>
           }
         />

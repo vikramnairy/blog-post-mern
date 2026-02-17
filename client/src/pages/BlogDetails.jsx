@@ -40,26 +40,19 @@ const BlogDetails = () => {
   const [submittingComment, setSubmittingComment] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [deletingComment, setDeletingComment] = useState(null);
 
-  // ✅ FIXED: Profile picture URL helper (SAME as AdminDashboard)
+  // Profile picture URL helper
   const getAvatarUrl = useCallback((profilePicture) => {
     if (!profilePicture) return null;
-
-    // Handle absolute URLs
-    if (profilePicture.startsWith("http")) {
-      return profilePicture;
-    }
-
-    // Handle relative backend paths
+    if (profilePicture.startsWith("http")) return profilePicture;
     if (profilePicture.startsWith("/uploads/")) {
       return `http://localhost:5000${profilePicture}`;
     }
-
-    // Handle other CDN paths
     return profilePicture;
   }, []);
 
-  // ✅ FIXED: Reusable Avatar Component
+  // Reusable Avatar Component
   const Avatar = ({
     profilePicture,
     name,
@@ -85,7 +78,6 @@ const BlogDetails = () => {
             src={avatarUrl}
             alt={`${name || "User"} avatar`}
             onError={(e) => {
-              // ✅ Show initials or fallback icon on error
               e.target.style.display = "none";
               e.target.nextSibling.style.display = "flex";
             }}
@@ -97,7 +89,6 @@ const BlogDetails = () => {
             }}
           />
         ) : null}
-
         <div
           className="avatar-fallback"
           style={{ display: avatarUrl ? "none" : "flex" }}
@@ -119,12 +110,13 @@ const BlogDetails = () => {
 
     setUser(userData);
     fetchBlogDetails();
-  }, [id, navigate]);
+  }, [id]);
 
   const fetchBlogDetails = async () => {
     try {
       setLoading(true);
       const { data } = await API.get(`/blogs/${id}`);
+      console.log("Blog data:", data);
       setBlog(data);
       setIsLiked(data.isLiked);
       setLikeCount(data.likes);
@@ -136,6 +128,16 @@ const BlogDetails = () => {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ✅ BACK BUTTON HANDLER
+  const handleBack = () => {
+    const userData = JSON.parse(localStorage.getItem("user"));
+    if (userData?.role === "admin") {
+      navigate("/admin/dashboard");
+    } else {
+      navigate("/blogs");
     }
   };
 
@@ -159,7 +161,8 @@ const BlogDetails = () => {
       const { data } = await API.post(`/blogs/${id}/comment`, {
         comment: commentText,
       });
-      setBlog({ ...blog, comments: data.comments });
+      console.log("Comment added:", data);
+      setBlog((prev) => ({ ...prev, comments: data.comments }));
       setCommentText("");
     } catch (error) {
       console.error("Error adding comment:", error);
@@ -169,20 +172,35 @@ const BlogDetails = () => {
     }
   };
 
+  // ✅ FIXED DELETE COMMENT
   const handleDeleteComment = async (commentId) => {
     if (!window.confirm("Are you sure you want to delete this comment?")) {
       return;
     }
 
+    console.log("Deleting comment:", commentId);
+    setDeletingComment(commentId);
+
     try {
       await API.delete(`/blogs/${id}/comment/${commentId}`);
-      setBlog({
-        ...blog,
-        comments: blog.comments.filter((c) => c._id !== commentId),
-      });
+      console.log("Comment deleted successfully");
+
+      // ✅ Update state by filtering out deleted comment
+      setBlog((prev) => ({
+        ...prev,
+        comments: prev.comments.filter(
+          (c) => c._id !== commentId && c.id !== commentId,
+        ),
+      }));
     } catch (error) {
       console.error("Error deleting comment:", error);
-      alert("Failed to delete comment");
+      console.error("Error response:", error.response?.data);
+      alert(
+        error.response?.data?.message ||
+          "Failed to delete comment. Please try again.",
+      );
+    } finally {
+      setDeletingComment(null);
     }
   };
 
@@ -202,8 +220,8 @@ const BlogDetails = () => {
     try {
       await API.delete(`/blogs/${id}`);
       alert("Blog deleted successfully");
-
-      if (user.role === "admin") {
+      const userData = JSON.parse(localStorage.getItem("user"));
+      if (userData?.role === "admin") {
         navigate("/admin/dashboard");
       } else {
         navigate("/blogs");
@@ -218,11 +236,7 @@ const BlogDetails = () => {
     const url = window.location.href;
     if (navigator.share) {
       navigator
-        .share({
-          title: blog.title,
-          text: blog.excerpt,
-          url: url,
-        })
+        .share({ title: blog.title, text: blog.excerpt, url })
         .catch((err) => console.log("Error sharing:", err));
     } else {
       navigator.clipboard.writeText(url);
@@ -230,12 +244,33 @@ const BlogDetails = () => {
     }
   };
 
-  const handleBack = () => {
-    if (user.role === "admin") {
-      navigate("/admin/dashboard");
-    } else {
-      navigate("/blogs");
+  // ✅ FIXED: Check if current user can delete comment
+  const canDeleteComment = (comment) => {
+    if (!user) return false;
+
+    const userId = user.id || user._id;
+    const commentUserId =
+      comment.user?._id || comment.user?.id || comment.userId;
+
+    console.log("Can delete check:", {
+      userId,
+      commentUserId,
+      isAuthor: blog?.isAuthor,
+      userRole: user.role,
+    });
+
+    // Admin can delete any comment
+    if (user.role === "admin") return true;
+
+    // Blog author can delete any comment on their blog
+    if (blog?.isAuthor) return true;
+
+    // Comment owner can delete their own comment
+    if (commentUserId && userId) {
+      return String(commentUserId) === String(userId);
     }
+
+    return false;
   };
 
   if (loading) {
@@ -256,7 +291,7 @@ const BlogDetails = () => {
         <Navbar user={user} />
         <div className="blog-details-error">
           <h2>Blog not found</h2>
-          <button onClick={handleBack} className="back-btn">
+          <button onClick={handleBack} className="back-button">
             <ArrowLeft size={20} />
             Go Back
           </button>
@@ -271,12 +306,10 @@ const BlogDetails = () => {
 
       <main className="blog-details-main">
         <div className="blog-details-container">
-          {/* Back Button */}
+          {/* ✅ BACK BUTTON */}
           <button onClick={handleBack} className="back-button">
             <ArrowLeft size={20} />
-            {user.role === "admin"
-              ? "Back to Admin Dashboard"
-              : "Back to Blogs"}
+            {user?.role === "admin" ? "Back to Dashboard" : "Back to Blogs"}
           </button>
 
           {/* Blog Header */}
@@ -284,7 +317,7 @@ const BlogDetails = () => {
             <div className="blog-category-badge">{blog.category}</div>
             <h1 className="blog-title">{blog.title}</h1>
 
-            {/* ✅ FIXED: Author Profile Picture */}
+            {/* Author & Meta Info */}
             <div className="blog-meta-info">
               <div className="author-info">
                 <Avatar
@@ -316,6 +349,7 @@ const BlogDetails = () => {
                 </div>
               </div>
 
+              {/* Action Buttons */}
               <div className="blog-actions">
                 <button
                   className={`action-btn like-btn ${isLiked ? "liked" : ""}`}
@@ -328,7 +362,7 @@ const BlogDetails = () => {
                   <Share2 size={20} />
                   Share
                 </button>
-                {(blog.isAuthor || user.role === "admin") && (
+                {(blog.isAuthor || user?.role === "admin") && (
                   <>
                     {blog.isAuthor && (
                       <button
@@ -362,9 +396,11 @@ const BlogDetails = () => {
           {/* Blog Content */}
           <article className="blog-content">
             <div className="blog-text">
-              {blog.content.split("\n").map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+              {blog.content
+                .split("\n")
+                .map((paragraph, index) =>
+                  paragraph.trim() ? <p key={index}>{paragraph}</p> : null,
+                )}
             </div>
           </article>
 
@@ -380,17 +416,16 @@ const BlogDetails = () => {
             </div>
           )}
 
-          {/* ✅ FIXED: Comments Section */}
+          {/* Comments Section */}
           <section className="comments-section">
             <h2 className="comments-title">
               <MessageCircle size={24} />
-              Comments ({blog.comments.length})
+              Comments ({blog.comments?.length || 0})
             </h2>
 
             {/* Add Comment Form */}
             <form onSubmit={handleAddComment} className="add-comment-form">
               <div className="comment-input-group">
-                {/* ✅ FIXED: Current user avatar */}
                 <Avatar
                   profilePicture={user?.profilePicture}
                   name={user?.name}
@@ -417,10 +452,9 @@ const BlogDetails = () => {
 
             {/* Comments List */}
             <div className="comments-list">
-              {blog.comments.length > 0 ? (
+              {blog.comments?.length > 0 ? (
                 blog.comments.map((comment) => (
-                  <div key={comment._id} className="comment-item">
-                    {/* ✅ FIXED: Comment user avatar */}
+                  <div key={comment._id || comment.id} className="comment-item">
                     <Avatar
                       profilePicture={comment.user?.profilePicture}
                       name={comment.userName}
@@ -438,15 +472,22 @@ const BlogDetails = () => {
                         </span>
                       </div>
                       <p className="comment-text">{comment.comment}</p>
-                      {(comment.user?._id === user?.id ||
-                        blog.isAuthor ||
-                        user.role === "admin") && (
+
+                      {/* ✅ FIXED: Delete comment button with proper check */}
+                      {canDeleteComment(comment) && (
                         <button
                           className="delete-comment-btn"
-                          onClick={() => handleDeleteComment(comment._id)}
+                          onClick={() =>
+                            handleDeleteComment(comment._id || comment.id)
+                          }
+                          disabled={
+                            deletingComment === (comment._id || comment.id)
+                          }
                         >
                           <Trash2 size={16} />
-                          Delete
+                          {deletingComment === (comment._id || comment.id)
+                            ? "Deleting..."
+                            : "Delete"}
                         </button>
                       )}
                     </div>

@@ -316,7 +316,11 @@ exports.deleteBlog = async (req, res) => {
       return res.status(404).json({ message: "Blog not found" });
     }
 
-    if (blog.author.toString() !== req.user._id.toString()) {
+    // Allow admin to delete any blog
+    const isAdmin = req.user.role === "admin";
+    const isAuthor = blog.author.toString() === req.user._id.toString();
+
+    if (!isAdmin && !isAuthor) {
       return res
         .status(403)
         .json({ message: "You can only delete your own blogs" });
@@ -429,6 +433,8 @@ exports.addComment = async (req, res) => {
   }
 };
 
+// FIXED: deleteComment - replaced deprecated comment.remove() with pull method
+// and added admin role check
 exports.deleteComment = async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
@@ -443,16 +449,18 @@ exports.deleteComment = async (req, res) => {
       return res.status(404).json({ message: "Comment not found" });
     }
 
-    if (
-      comment.user.toString() !== req.user._id.toString() &&
-      blog.author.toString() !== req.user._id.toString()
-    ) {
+    const isAdmin = req.user.role === "admin";
+    const isCommentOwner = comment.user.toString() === req.user._id.toString();
+    const isBlogAuthor = blog.author.toString() === req.user._id.toString();
+
+    if (!isAdmin && !isCommentOwner && !isBlogAuthor) {
       return res
         .status(403)
         .json({ message: "Not authorized to delete this comment" });
     }
 
-    comment.remove();
+    // FIX: use pull instead of the deprecated .remove() method
+    blog.comments.pull({ _id: req.params.commentId });
     await blog.save();
 
     res.json({
